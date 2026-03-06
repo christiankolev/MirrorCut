@@ -1,0 +1,12 @@
+{
+  "name": "mirrorcut",
+  "version": "0.1.0",
+  "description": "Startprojekt für MirrorCut – einfaches Node.js-System zum lokalen Ausführen.",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT"
+}
