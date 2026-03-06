@@ -1,36 +1,66 @@
 # MirrorCut
 
-Ein einfaches Startprojekt für **MirrorCut** auf deinem lokalen Rechner und GitHub.
+Self-Hosted AI-Video-Cutter – privates Webtool für Rohvideo → Kandidaten → Preview → Freigabe → Final-Render (9:16 MP4).
+
+**Leitsatz:** LLM denkt, FFmpeg schneidet.
+
+## Projektstruktur
+
+```
+MirrorCut/
+  app/
+    api/          # HTTP-Router, Endpoints
+    core/         # Config, DB, Redis
+    models/       # SQLAlchemy-Modelle
+    schemas/      # Pydantic-Schemas
+    services/     # Business-Logik, Storage, FFmpeg
+    workers/      # Hintergrund-Jobs (Transkription, Render)
+    templates/    # Server-seitige UI-Vorlagen
+  scripts/        # Hilfsskripte, Migrationen
+  storage/        # Lokaler Dateispeicher
+    uploads/      # Rohvideos
+    references/   # Referenzclips, B-Roll
+    previews/    # Vorschau-Videos
+    finals/      # Finale MP4-Exporte
+  docker/         # Zusätzliche Docker-Konfiguration
+  tests/
+  docs/
+  .env            # Umgebungsvariablen (aus .env.example kopieren)
+  docker-compose.yml
+  Dockerfile
+```
 
 ## Voraussetzungen
 
-- Installiertes **Node.js** (empfohlen LTS-Version)
+- **Lokal:** Python 3.11, Docker & Docker Compose
+- **VPS:** Docker & Docker Compose (später)
 
-## Installation
+## Lokal starten
 
-Im Projektordner `C:\Users\chris\MirrorCut`:
+1. `.env` anlegen (falls noch nicht vorhanden):
+   ```bash
+   copy .env.example .env
+   ```
+   Dann Werte in `.env` bei Bedarf anpassen.
 
-```bash
-npm install
-```
+2. Nur API (ohne DB/Redis) zum Testen:
+   ```bash
+   pip install -r requirements.txt
+   uvicorn app.main:app --reload
+   ```
+   → http://localhost:8000/health
 
-> Da aktuell keine Abhängigkeiten definiert sind, wird dieser Befehl nur eine `package-lock.json` anlegen (falls noch nicht vorhanden).
+3. Mit PostgreSQL und Redis (Docker):
+   ```bash
+   docker compose up -d
+   ```
+   API: http://localhost:8000
 
-## Projekt starten
+## Nächste Schritte (Schlachtplan)
 
-Im Projektordner ausführen:
+- **Arbeitspaket 1 & 2:** Health-Route ✓ (minimal), Upload-Route, Projekt anlegen, Assets in DB
+- Danach: Storage-Layer, DB-Modelle, Job-Queue, Transkription, Ollama, Preview/Final-Render
 
-```bash
-npm start
-```
+## Lizenz
 
-Du solltest dann im Terminal die Ausgabe sehen:
-
-```text
-MirrorCut läuft lokal. Du kannst dieses Projekt nun weiter ausbauen.
-```
-
-## Nächste Schritte
-
-- Logik in `src/index.js` ergänzen
-- Weitere Ordner/Dateien für deine eigentliche Anwendung hinzufügen (z. B. API, CLI, Weboberfläche etc.)
+Privat / MIT (nach Bedarf anpassen)

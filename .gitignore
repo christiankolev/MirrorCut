@@ -1,4 +1,23 @@
-node_modules
+# Umgebung
 .env
+.env.local
+*.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+*.egg-info/
+.eggs/
+
+# Node (falls später Frontend)
+node_modules
 npm-debug.log*
 dist
+
+# Storage-Inhalte (optional – nur Struktur versionieren)
+# storage/uploads/*
+# storage/previews/*
+# storage/finals/*
