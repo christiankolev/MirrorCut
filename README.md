@@ -35,6 +35,8 @@ MirrorCut/
 - **Lokal:** Python 3.11, Docker & Docker Compose
 - **VPS:** Docker & Docker Compose (später)
 
+**Neuer PC?** → Siehe [docs/SETUP-ANDERER-PC.md](docs/SETUP-ANDERER-PC.md) (Installation + Klonen).
+
 ## Lokal starten
 
 1. `.env` anlegen (falls noch nicht vorhanden):

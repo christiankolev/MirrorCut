@@ -1,0 +1,70 @@
+# MirrorCut – Lokale Entwicklung
+# Nur PostgreSQL + Redis:  docker compose up -d
+# Mit API + Worker:        docker compose --profile app up -d
+
+services:
+  api:
+    build: .
+    container_name: mirrorcut-api
+    env_file: .env
+    ports:
+      - "${API_PORT:-8000}:8000"
+    volumes:
+      - ./storage:/app/storage
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    restart: unless-stopped
+    profiles:
+      - app
+
+  worker:
+    build: .
+    container_name: mirrorcut-worker
+    env_file: .env
+    command: ["python", "-m", "app.workers.runner"]
+    volumes:
+      - ./storage:/app/storage
+    depends_on:
+      api:
+        condition: service_started
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    restart: unless-stopped
+    profiles:
+      - app
+
+  db:
+    image: postgres:16-alpine
+    container_name: mirrorcut-db
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-mirrorcut}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme}
+      POSTGRES_DB: ${POSTGRES_DB:-mirrorcut}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-mirrorcut} -d ${POSTGRES_DB:-mirrorcut}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: mirrorcut-redis
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  postgres_data:
